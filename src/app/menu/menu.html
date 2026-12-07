@@ -1,0 +1,30 @@
+<section class="menu-page">
+  <header class="page-heading"><p class="eyebrow">MAISON MENU</p><h1>Made with care. <span>Served with love.</span></h1><p>Explore seasonal dishes prepared with fresh ingredients.</p></header>
+  <div class="filters">
+    <input type="search" placeholder="Search dishes..." aria-label="Search dishes" [(ngModel)]="searchInput">
+    <label>Maximum price: {{ maxPrice() }} GEL <input type="range" min="10" max="100" step="5" [(ngModel)]="maxPriceInput"></label>
+    <label class="check-filter"><input type="checkbox" [checked]="vegetarianOnly()" (change)="setVegetarian($any($event.target).checked)"> Vegetarian</label>
+    <label>Spiciness
+      <select [value]="spiciness() ?? ''" (change)="setSpiciness($any($event.target).value)">
+        <option value="">Any</option><option value="0">Not spicy</option><option value="1">Mild</option><option value="2">Medium</option><option value="3">Hot</option>
+      </select>
+    </label>
+  </div>
+  <app-category-filter [categories]="categoryNames()" [selected]="category()" (categoryChange)="chooseCategory($event)" />
+  @if (menuService.loading()) { <p class="empty">Loading menu...</p> }
+  @if (menuService.error()) { <p class="empty" role="alert">{{ menuService.error() }}</p> }
+  @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+  @if (!menuService.loading() && filteredItems().length > 0) { <p class="result-count">Showing {{ filteredItems().length }} dishes</p> }
+  <div class="menu-grid">
+    @for (item of filteredItems(); track item.id) {
+      <article class="dish-card">
+        @if (item.image) { <img [src]="item.image" [alt]="item.name"> } @else { <div class="dish-placeholder">MAISON</div> }
+        <div class="dish-info"><span>{{ item.category }} · ★ {{ item.rate }}</span><h2>{{ item.name }}</h2><p>{{ item.description }}</p><strong>{{ item.price | gelPrice }}</strong>
+          <button type="button" (click)="addToCart(item.id)">Add to cart</button>
+        </div>
+      </article>
+    } @empty {
+      @if (!menuService.loading() && !menuService.error()) { <p class="empty">No dishes match these filters. Try changing your search.</p> }
+    }
+  </div>
+</section>
